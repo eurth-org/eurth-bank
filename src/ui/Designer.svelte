@@ -161,6 +161,16 @@
     return () => clearTimeout(timer);
   });
 
+  // The note slides off the stack when the value changes, not when the page first opens:
+  // the first thing a visitor sees should be the note, at rest.
+  let counted = $state(false);
+  let opened = false;
+  $effect.pre(() => {
+    void current.value;
+    if (opened) counted = true;
+    opened = true;
+  });
+
   // The suite's wink: "Nice." when a slider settles on 69. Only a note's short side can.
   const watch = niceWatcher();
   $effect(() => watch(design.series.height, () => form?.querySelector('[data-size="height"]')));
@@ -672,7 +682,7 @@
         <!-- The signature touch: each time the value changes, the note slides off the stack as if counted. -->
         <div class="pile">
           {#key current.value}
-            <img class="note" src={dataUrl(svg)} alt={description} width={shape.width * 5} height={shape.height * 5} />
+            <img class={['note', counted && 'counted']} src={dataUrl(svg)} alt={description} width={shape.width * 5} height={shape.height * 5} />
           {/key}
         </div>
       {/if}
@@ -950,6 +960,9 @@
     max-width: 100%;
     height: auto;
     max-height: 42vh;
+  }
+
+  .note.counted {
     animation: counted 0.4s ease-out;
   }
 
