@@ -19,19 +19,13 @@ const BORDERS: Record<Border, string> = {
   guilloche: 'A braided guilloche band runs round the edge.',
 };
 
-const capital = (text: string): string => text.charAt(0).toUpperCase() + text.slice(1);
-const mm = (value: number): string => String(Math.round(value * 10) / 10);
-
-/** "the 100 selun note of the Bank of Teland" */
-export function noteName(design: Design, index: number): string {
-  const { currency, series } = design;
-  const value = series.denominations[index]?.value ?? 0;
-  const issuer = currency.issuer ? ` of ${/^the /i.test(currency.issuer) ? '' : 'the '}${currency.issuer}` : '';
-  return `the ${currency.name ? valueWithUnit(value, currency) : formatNumeral(value)} note${issuer}`;
-}
+/** The choices of a note design, by name: for the designer's buttons and for the exports. */
+export const LAYOUT_NAMES: Record<Design['note']['layout'], string> = { 'portrait-left': 'Portrait left', centred: 'Centred', vertical: 'Upright' };
+export const BORDER_NAMES: Record<Border, string> = { rules: 'Plain rules', stitch: 'Stitched line', wave: 'Wave', scallop: 'Scallops', key: 'Key pattern', guilloche: 'Guilloche band' };
+export const TEXTURE_NAMES: Record<Design['note']['texture'], string> = { plain: 'Plain', grain: 'Fine grain', laid: 'Laid', aged: 'Aged' };
 
 /** What a slot holds, in words, or an empty text for an empty slot. */
-function slotWords(slot: Slot): string {
+export function slotWords(slot: Slot): string {
   switch (slot.kind) {
     case 'none':
       return '';
@@ -42,6 +36,24 @@ function slotWords(slot: Slot): string {
     default:
       return artOf(slot.kind as ArtKind, slot.art).about;
   }
+}
+
+/** Who signs, in words: "Mara Venn (Governor) and Ilse Tarrow (Chief Cashier)". */
+export function signedBy(design: Design): string {
+  return listInWords(
+    design.note.signatories.map((p) => (p.name && p.title ? `${p.name} (${p.title})` : p.name || (p.title ? `the ${p.title}` : ''))).filter(Boolean),
+  );
+}
+
+const capital = (text: string): string => text.charAt(0).toUpperCase() + text.slice(1);
+const mm = (value: number): string => String(Math.round(value * 10) / 10);
+
+/** "the 100 selun note of the Bank of Teland" */
+export function noteName(design: Design, index: number): string {
+  const { currency, series } = design;
+  const value = series.denominations[index]?.value ?? 0;
+  const issuer = currency.issuer ? ` of ${/^the /i.test(currency.issuer) ? '' : 'the '}${currency.issuer}` : '';
+  return `the ${currency.name ? valueWithUnit(value, currency) : formatNumeral(value)} note${issuer}`;
 }
 
 function rosetteWords(design: Design): string {
@@ -74,10 +86,8 @@ export function describeNote(design: Design, index: number, side: Side): string 
     if (slot) parts.push(`${place.slot}, ${note.front.kind === 'silhouette' ? 'an oval frame holds' : 'a frame holds'} ${slot}.`);
     parts.push(`${capital(rosetteWords(design))} lies ${place.rosette}.`);
     parts.push(`The value stands in numerals, "${formatNumeral(d.value)}"${words ? `, and in words, "${words}"` : ''}.`);
-    const signed = note.signatories
-      .map((p) => (p.name && p.title ? `${p.name} (${p.title})` : p.name || (p.title ? `the ${p.title}` : '')))
-      .filter(Boolean);
-    if (signed.length) parts.push(`Signed by ${listInWords(signed)}.`);
+    const signed = signedBy(design);
+    if (signed) parts.push(`Signed by ${signed}.`);
     parts.push(`Serial number ${serialNumber(design, i)}.`);
   } else {
     const slot = slotWords(note.back);

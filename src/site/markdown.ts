@@ -1,7 +1,8 @@
 /**
  * The guide is written in a small, strict subset of Markdown, and this turns it into HTML when the
  * site is built: headings (## and ###, each with an id to link to), paragraphs, lists, bold and
- * links. Writing it ourselves keeps the guide's text in one plain file, gives every outbound link
+ * links, and a marker for a figure ("[[figure: name]]" on a line of its own, which the page swaps
+ * for a picture). Writing it ourselves keeps the guide's text in one plain file, gives every outbound link
  * its ?ref= as the handbook asks, and leaves no room for markup to slip in: everything is escaped
  * first. Build time only; the text is our own.
  */
@@ -55,6 +56,9 @@ export function renderMarkdown(source: string, link: (href: string) => string = 
         headings.push({ level, id: slug(text), text });
         return `<h${level} id="${slug(text)}">${inline(text, link)}</h${level}>`;
       }
+      // A line of its own, "[[figure: name]]", marks where the page puts a picture.
+      const figure = /^\[\[figure: ([a-z-]+)\]\]$/.exec(block);
+      if (figure) return `<!--figure:${figure[1]}-->`;
       if (lines.every((line) => /^- /.test(line))) return `<ul>${lines.map((line) => `<li>${inline(line.slice(2), link)}</li>`).join('')}</ul>`;
       if (lines.every((line) => /^\d+\. /.test(line))) return `<ol>${lines.map((line) => `<li>${inline(line.replace(/^\d+\. /, ''), link)}</li>`).join('')}</ol>`;
       return `<p>${inline(lines.join(' '), link)}</p>`;

@@ -145,16 +145,40 @@ describe("the guide's renderer", () => {
 });
 
 describe('the pictures the pages show', () => {
-  it('are one note for each template and the two figures, each described in words', () => {
+  it('are a card for each template, the figures of the guide and the small pictures of the glossary, each described in words', () => {
     const made = pictures();
-    expect(made.map((p) => p.name)).toEqual([...templates.map((t) => t.id), 'anatomy-front', 'anatomy-back']);
+    const names = made.map((p) => p.name);
+    expect(names.slice(0, templates.length)).toEqual(templates.map((t) => t.id));
+    for (const name of ['anatomy-front', 'anatomy-back', 'front', 'back', 'series', 'rosette-rings', 'rosette-classic', 'rosette-shell', 'paper-grain', 'paper-laid', 'paper-aged', 'vignette', 'border', 'signature']) {
+      expect(names, name).toContain(name);
+    }
+    expect(new Set(names).size).toBe(names.length);
     for (const picture of made) {
-      expect(picture.svg.startsWith('<svg xmlns="http://www.w3.org/2000/svg"')).toBe(true);
-      expect(picture.svg).toContain('fictional currency, bank.eurth.org');
-      expect(picture.svg).toContain('SPECIMEN');
-      expect(picture.alt.length).toBeGreaterThan(80);
-      expect(picture.width).toBeGreaterThan(100);
-      expect(picture.svg.length).toBeLessThan(80_000);
+      expect(picture.name).toMatch(/^[a-z-]+$/);
+      expect(picture.svg.startsWith('<svg xmlns="http://www.w3.org/2000/svg"'), picture.name).toBe(true);
+      expect(picture.svg, picture.name).not.toMatch(/NaN|undefined|<script/);
+      expect(picture.alt.length, picture.name).toBeGreaterThan(60);
+      expect(picture.width, picture.name).toBeGreaterThan(100);
+      expect(picture.svg.length, picture.name).toBeLessThan(picture.name === 'series' ? 400_000 : 90_000);
+      if (picture.href) expect(picture.href, picture.name).toMatch(/^\/(\?d=1\.[A-Za-z0-9_-]+(&n=\d+)?(&s=back)?)?$/);
+    }
+  });
+
+  it('every picture of a note says it is a specimen of a fictional currency', () => {
+    const notes = pictures().filter((p) => !/^(rosette-|signature)/.test(p.name));
+    expect(notes.length).toBeGreaterThanOrEqual(templates.length + 9);
+    for (const picture of notes) {
+      expect(picture.svg, picture.name).toContain('fictional currency, bank.eurth.org');
+      expect(picture.svg, picture.name).toContain('SPECIMEN');
+    }
+  });
+
+  it('gives every template a card of the same shape, and opens it in the designer', () => {
+    const cards = pictures().slice(0, templates.length);
+    expect(new Set(cards.map((c) => `${c.width}x${c.height}`))).toEqual(new Set(['440x275']));
+    for (const [i, card] of cards.entries()) {
+      const read = card.href === '/' ? defaultDesign() : readLink(`${SITE}${card.href!.slice(1)}`)?.design;
+      expect(read, card.name).toEqual(templates[i]!.design);
     }
   });
 

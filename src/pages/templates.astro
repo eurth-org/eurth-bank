@@ -1,24 +1,19 @@
 ---
-// Templates: twelve invented currencies, each a link into the designer. The links and the
-// pictures are made at build time with the same code the designer uses, so they can't drift apart.
+// Templates: twelve invented currencies, each a tile that opens in the designer. The links and
+// the pictures are made at build time with the same code the designer uses, so they can't drift apart.
+import Line from '@eurth/style/components/Line.astro';
 import Page from '@eurth/style/components/Page.astro';
+import PageHead from '@eurth/style/components/PageHead.astro';
+import { lineArrowRight } from '@eurth/style/line';
 import { site } from '../../eurth.config.mjs';
-import { designQuery } from '../bank/link';
-import { defaultDesign } from '../bank/model';
+import mark from '../assets/mark.svg?raw';
 import { templates } from '../bank/templates';
 import { formatNumeral, listInWords, unitFor } from '../bank/words';
 import { picture } from '../site/pictures';
 
-const start = JSON.stringify(defaultDesign());
-const cards = templates.map((t) => {
+const tiles = templates.map((t) => {
   const values = t.design.series.denominations.map((d) => formatNumeral(d.value));
-  return {
-    ...t,
-    // The design Bank opens with needs no link at all.
-    href: JSON.stringify(t.design) === start ? '/' : `/?${designQuery(t.design)}`,
-    picture: picture(t.id),
-    series: `${values.length} notes: ${listInWords(values)} ${unitFor(2, t.design.currency)}.`,
-  };
+  return { ...t, picture: picture(t.id), series: `${values.length} notes: ${listInWords(values)} ${unitFor(2, t.design.currency)}.` };
 });
 ---
 
@@ -28,65 +23,33 @@ const cards = templates.map((t) => {
   description="Twelve invented currencies to start from, each a full series of banknotes: kingdoms, republics, free cities and one nation in trouble. Open one and make it yours."
   crumbs={[{ name: 'Templates', path: '/templates/' }]}
 >
-  <div class="eu-stack">
-    <header class="eu-prose">
-      <p class="eu-kicker">Templates</p>
-      <h1>Banknote templates</h1>
-      <p class="eu-lead">
-        Twelve currencies that don't exist, each with its whole series. Open one in the <a href="/">designer</a> and change what you like; the{' '}
-        <a href="/guide/">guide</a> explains what the parts of a note are for.
-      </p>
-    </header>
-    <ul class="gallery">
-      {
-        cards.map((card, i) => (
-          <li>
-            <a class="eu-card" href={card.href}>
-              <span class="frame">
-                <img src={`/notes/${card.picture.name}.svg`} alt={card.picture.alt} width={card.picture.width} height={card.picture.height} loading={i < 3 ? 'eager' : 'lazy'} decoding="async" />
+  <!-- Bank's own mark in front of its name: a banknote with the Eurth yurt where the portrait goes. -->
+  <Fragment slot="mark" set:html={mark} />
+  <PageHead site={site} kicker="Templates" title="Banknote templates">
+    <Fragment slot="lead">
+      Twelve currencies that don't exist, each with its whole series. Open one in the <a href="/">designer</a> and change what you like; the <a href="/guide/">guide</a> explains
+      what the parts of a note are for. Every name, bank, code and signature here is invented.
+    </Fragment>
+  </PageHead>
+  <ul class="eu-gallery">
+    {
+      tiles.map((tile, i) => (
+        <li>
+          <a class="eu-tile" href={tile.picture.href}>
+            <div class="eu-tile-art">
+              <img src={`/notes/${tile.picture.name}.svg`} alt={tile.picture.alt} width={tile.picture.width} height={tile.picture.height} loading={i < 4 ? 'eager' : 'lazy'} decoding="async" />
+            </div>
+            <div class="eu-tile-words">
+              <h2>{tile.name}</h2>
+              <p>{tile.about}</p>
+              <p class="eu-muted">{tile.series}</p>
+              <span class="eu-tile-go">
+                Open in the designer <Line icon={lineArrowRight} />
               </span>
-              <h2>{card.name}</h2>
-              <p>{card.about}</p>
-              <p class="eu-muted">{card.series}</p>
-            </a>
-          </li>
-        ))
-      }
-    </ul>
-    <p class="eu-muted">Every name, bank, code and signature here is invented. No real currency's name, sign or code is used.</p>
-  </div>
+            </div>
+          </a>
+        </li>
+      ))
+    }
+  </ul>
 </Page>
-
-<style>
-  .gallery {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-    gap: var(--space-4);
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .gallery .eu-card {
-    height: 100%;
-  }
-
-  /* Every picture gets the same room, so upright notes and long ones line up in the grid. */
-  .frame {
-    position: relative;
-    display: block;
-    aspect-ratio: 16 / 10;
-  }
-
-  .frame img {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
-  }
-
-  .gallery h2 {
-    font: var(--type-heading);
-  }
-</style>

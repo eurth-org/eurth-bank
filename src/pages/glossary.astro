@@ -1,13 +1,27 @@
 ---
-// The glossary: each term has an id to link to, and the whole set is given to search engines
-// as a DefinedTermSet.
+// The glossary: each term a card with an id to link to and, where one helps, a small picture
+// drawn by the designer's own engine. The whole set is given to search engines as a DefinedTermSet.
 import { definedTermSet } from '@eurth/style/build';
 import Page from '@eurth/style/components/Page.astro';
+import PageHead from '@eurth/style/components/PageHead.astro';
 import { site } from '../../eurth.config.mjs';
+import mark from '../assets/mark.svg?raw';
 import { GLOSSARY_UPDATED, glossary, term } from '../content/glossary';
+import { picture } from '../site/pictures';
 
+// Which picture goes with which term. Only where a picture says more than the sentence does.
+const art: Record<string, string> = {
+  banknote: 'front',
+  border: 'border',
+  denomination: 'series',
+  guilloche: 'rosette-classic',
+  'laid-paper': 'paper-laid',
+  reverse: 'back',
+  rosette: 'rosette-shell',
+  signature: 'signature',
+  vignette: 'vignette',
+};
 const terms = glossary.map(({ id, term, definition }) => ({ id, term, definition }));
-const updated = new Date(`${GLOSSARY_UPDATED}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 ---
 
 <Page
@@ -17,57 +31,60 @@ const updated = new Date(`${GLOSSARY_UPDATED}T12:00:00Z`).toLocaleDateString('en
   crumbs={[{ name: 'Glossary', path: '/glossary/' }]}
   jsonld={[definedTermSet(site, { name: 'Glossary of banknote terms', path: '/glossary/', terms })]}
 >
-  <article class="eu-prose">
-    <p class="eu-kicker">Glossary</p>
-    <h1>Glossary of banknote terms</h1>
-    <p class="eu-lead">
-      The words of paper money, in a sentence or two each. The <a href="/guide/">guide</a> shows how they fit together on a note, and the{' '}
-      <a href="/">designer</a> lets you use them. Terms marked "In the designer" are parts you can draw yourself.
-    </p>
-    <dl>
-      {
-        glossary.map((entry) => (
-          <>
-            <dt id={entry.id}>
-              {entry.term}
-              {entry.inBank && <span class="eu-chip">In the designer</span>}
-            </dt>
+  <!-- Bank's own mark in front of its name: a banknote with the Eurth yurt where the portrait goes. -->
+  <Fragment slot="mark" set:html={mark} />
+  <PageHead site={site} kicker="Glossary" title="Glossary of banknote terms" updated={GLOSSARY_UPDATED}>
+    <Fragment slot="lead">
+      The words of paper money, in a sentence or two each. The <a href="/guide/">guide</a> shows how they fit together on a note, and the <a href="/">designer</a> lets you use
+      them. Terms marked "In the designer" are parts you can draw yourself.
+    </Fragment>
+  </PageHead>
+  <dl class="eu-terms">
+    {
+      glossary.map((entry) => {
+        const shown = art[entry.id] ? picture(art[entry.id]!) : null;
+        return (
+          <div class="eu-term" id={entry.id}>
+            <dt>{entry.term}</dt>
             <dd>
-              {entry.definition}
+              {shown && (
+                <div class="eu-term-art">
+                  {shown.href ? (
+                    <a href={shown.href}>
+                      <img src={`/notes/${shown.name}.svg`} alt={shown.alt} width={shown.width} height={shown.height} loading="lazy" decoding="async" />
+                    </a>
+                  ) : (
+                    <img src={`/notes/${shown.name}.svg`} alt={shown.alt} width={shown.width} height={shown.height} loading="lazy" decoding="async" />
+                  )}
+                </div>
+              )}
+              <span>{entry.definition}</span>
               {entry.see?.length ? (
                 <span class="eu-muted">
-                  {' '}
                   See also{' '}
                   {entry.see.map((id, i) => (
                     <>
                       {i > 0 && (i === entry.see!.length - 1 ? ' and ' : ', ')}
                       <a href={`#${id}`}>{term(id)!.term.toLowerCase()}</a>
                     </>
-                  ))}
-                  .
+                  ))}{'.'}
                 </span>
               ) : null}
+              {entry.inBank && <span class="eu-chip">In the designer</span>}
             </dd>
-          </>
-        ))
-      }
-    </dl>
-    <p class="eu-muted">Last updated <time datetime={GLOSSARY_UPDATED}>{updated}</time>.</p>
-  </article>
+          </div>
+        );
+      })
+    }
+  </dl>
 </Page>
 
 <style>
-  dt {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--space-2);
-    margin-top: var(--space-5);
-    font: var(--type-heading);
-    scroll-margin-top: var(--space-8);
-  }
-
+  /* Inside a term's card: the picture, the sentence, where else to look, and the mark. */
   dd {
-    margin: var(--space-1) 0 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    margin: 0;
   }
 </style>

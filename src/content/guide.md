@@ -1,12 +1,14 @@
 ---
 title: How a banknote is designed
 description: The anatomy of a banknote, feature by feature, and how real central banks plan a whole series, so the money of your invented nation rings true.
-updated: 2026-11-15
+updated: 2026-11-28
 ---
 
 A banknote is a small poster with three jobs. It has to say what it is worth at a glance, it has to say something about the country that issues it, and it has to be very hard to copy. Nearly everything on a note is there for at least one of those reasons, and the best notes make all three look like a single idea.
 
 Bank draws notes for countries that don't exist. This guide explains the parts of real ones, so that yours look as if somebody planned them. Every feature below is explained; none is reproduced. Where Bank can draw its own version of a feature, the guide says so, and where it deliberately can't, it says that too.
+
+[[figure: anatomy]]
 
 ## The anatomy of a banknote
 
@@ -37,6 +39,8 @@ Guilloche is the lace of banknotes: bands and rosettes made of fine lines that w
 Today the patterns come from mathematics and software, and they still do the same work: lines so fine and so regular that a scanner or a printer turns them into mush.
 
 In Bank, rosettes are generated from six numbers: how many petals, how many rings, how deep the petals cut, how strong a finer wave rides on them, how far each ring is turned against the next, and how many fine waves ride on each petal. The border can be a guilloche band as well. Nothing is traced from a real note; the same numbers always give the same rosette.
+
+[[figure: rosettes]]
 
 ### Raised print
 
@@ -98,6 +102,8 @@ In many series every value also has its own size, growing with the value. The Sw
 
 In Bank, the whole series comes from one design: each value takes the next colours of a scheme and is a step longer and taller than the last. The schemes alternate lighter and darker inks, so that neighbouring values differ in lightness and not only in hue.
 
+[[figure: series]]
+
 ### Made for everyone
 
 Central banks design with blind and partially sighted people, not just for them. Euro notes use different sizes, strong colours, large numerals set apart from the rest of the design, and raised lines on the edges whose number of breaks tells the value by touch. Good design for people who see badly turns out to be good design for everybody in a dark taxi.
@@ -115,6 +121,8 @@ Bank has all of these as presets, an inflation series among them, and takes any 
 Banknote paper is made mostly from cotton, which is why it feels unlike the paper in a book and survives a washing machine. Since Australia issued the first polymer note in 1988, many countries have moved to plastic, which lasts longer and allows clear windows; the Bank of England has been moving its notes to polymer since 2016. The Swiss went between the two, with a sheet of polymer sandwiched between two layers of cotton paper.
 
 In Bank, the paper has a texture that is generated, never photographed: a fine grain by default, or laid, aged or plain.
+
+[[figure: paper]]
 
 ### Bringing a series out
 

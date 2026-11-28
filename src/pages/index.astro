@@ -2,8 +2,11 @@
 // The designer, and under it what search engines and newcomers both want: what it is, how to use
 // it, and answers to the usual questions (also given to search engines as structured data).
 import { faqPage, webApplication } from '@eurth/style/build';
+import { faLandmark } from '@fortawesome/free-solid-svg-icons';
 import Page from '@eurth/style/components/Page.astro';
+import ThanksItem from '@eurth/style/components/ThanksItem.astro';
 import { site } from '../../eurth.config.mjs';
+import mark from '../assets/mark.svg?raw';
 import Designer from '../ui/Designer.svelte';
 
 const faq = [
@@ -29,11 +32,13 @@ const faq = [
   site={site}
   jsonld={[
     webApplication(site, {
-      featureList: ['Banknotes, front and back', 'A whole series from one design', 'Guilloche rosettes from six numbers', 'SVG, PNG and WebP downloads', 'Link that holds the design', 'Nation profile file'],
+      featureList: ['Banknotes, front and back', 'A whole series from one design', 'Guilloche rosettes from six numbers', 'SVG, PNG and WebP downloads', 'Markdown and wikitext export', 'Link that holds the design', 'Nation profile file'],
     }),
     faqPage(faq),
   ]}
 >
+  <!-- Bank's own mark in front of its name: a banknote with the Eurth yurt where the portrait goes. -->
+  <Fragment slot="mark" set:html={mark} />
   <div class="eu-stack">
     <header class="eu-stack intro">
       <p class="eu-kicker">Bank, by Eurth</p>
@@ -50,7 +55,7 @@ const faq = [
         <li>Give your currency a name, a sign and a code of three letters, and say which bank issues it. Or press Random and edit what comes out.</li>
         <li>Pick the values of the series. Every value gets its own colours, and each note is a step larger than the last.</li>
         <li>Design one note: the layout, the border, the paper, the portrait and the rosette. The whole series follows.</li>
-        <li>Copy the link, or download any side of any note, or the whole series on one sheet.</li>
+        <li>Copy the link, download any side of any note or the whole series on one sheet, or export the series as Markdown or wikitext for a forum post or a wiki page.</li>
       </ol>
       <p>
         New to banknotes? The <a href="/guide/">guide</a> explains what each part of a note is for, the <a href="/glossary/">glossary</a> has the words, and the{' '}
@@ -71,7 +76,10 @@ const faq = [
     </section>
   </div>
 
-  <Fragment slot="inspirations">Bank takes after the engravers and central bank designers whose work the guide describes, and after Flagwright and Governmint.</Fragment>
+  <!-- Bank's own line of the footer's "With thanks": whose work it stands on. -->
+  <ThanksItem slot="thanks" icon={faLandmark}>
+    Bank takes after the engravers and central bank designers whose work its <a href="/guide/">guide</a> describes, and after Flagwright and Governmint.
+  </ThanksItem>
 </Page>
 
 <style>

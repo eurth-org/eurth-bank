@@ -1,9 +1,17 @@
 ---
-// The guide: the subject explained well, with sources and the day it was last brought up to
-// date. The text is in src/content/guide.md; the figures are drawn by the designer's own engine.
+// The guide: the subject explained well, with pictures of what it explains, sources and the day
+// it was last brought up to date. The text is in src/content/guide.md; every picture is drawn at
+// build time by the designer's own engine and opens in the designer.
 import { article, ref } from '@eurth/style/build';
+import Figure from '@eurth/style/components/Figure.astro';
+import Line from '@eurth/style/components/Line.astro';
+import Note from '@eurth/style/components/Note.astro';
 import Page from '@eurth/style/components/Page.astro';
+import PageHead from '@eurth/style/components/PageHead.astro';
+import Toc from '@eurth/style/components/Toc.astro';
+import { lineEdit } from '@eurth/style/line';
 import { site } from '../../eurth.config.mjs';
+import mark from '../assets/mark.svg?raw';
 import source from '../content/guide.md?raw';
 import { callouts } from '../site/anatomy';
 import { renderMarkdown } from '../site/markdown';
@@ -12,67 +20,119 @@ import { picture } from '../site/pictures';
 // Links to other websites carry ?ref=<our host>; the shell opens them in a new tab.
 const outbound = (href: string): string => (href.startsWith('https://') && !new URL(href).host.endsWith('eurth.org') ? ref(href, site.host) : href);
 const guide = renderMarkdown(source, outbound);
-const { title = '', description = '', updated: iso = '' } = guide.front;
-const shown = new Date(`${iso}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
-const figures = (['front', 'back'] as const).map((side) => ({ side, picture: picture(`anatomy-${side}`), callouts: callouts[side] }));
+const { title = '', description = '', updated = '' } = guide.front;
+
+// The text, cut where a figure goes: "[[figure: name]]" in the Markdown.
+const parts = guide.html.split(/<!--figure:([a-z-]+)-->/).map((piece, i) => (i % 2 ? { figure: piece } : { html: piece }));
+const sections = guide.headings.filter((h) => h.level === 2).map((h) => ({ id: h.id, label: h.text }));
+const anatomy = (['front', 'back'] as const).map((side) => ({ side, picture: picture(`anatomy-${side}`), callouts: callouts[side] }));
+const head = picture('front');
+const show = (name: string) => picture(name);
 ---
 
-<Page site={site} {title} {description} crumbs={[{ name: 'Guide', path: '/guide/' }]} jsonld={[article(site, { headline: title, path: '/guide/', description, updated: iso })]}>
-  <article class="eu-prose">
-    <p class="eu-kicker">Guide</p>
-    <h1>{title}</h1>
-    <p class="eu-lead">What every part of a banknote is for, and how a central bank plans a whole series. Read it, then open the <a href="/">designer</a> and print your own.</p>
+<Page site={site} {title} {description} crumbs={[{ name: 'Guide', path: '/guide/' }]} jsonld={[article(site, { headline: title, path: '/guide/', description, updated })]}>
+  <!-- Bank's own mark in front of its name: a banknote with the Eurth yurt where the portrait goes. -->
+  <Fragment slot="mark" set:html={mark} />
+  <PageHead
+    site={site}
+    kicker="Guide"
+    {title}
+    {updated}
+    lead="What every part of a banknote is for, and how a central bank plans a whole series: read it, then print your own."
+  >
+    <img slot="art" src={`/notes/${head.name}.svg`} alt={head.alt} width={head.width} height={head.height} />
+  </PageHead>
 
-    {
-      figures.map((figure) => (
-        <figure>
-          <img src={`/notes/${figure.picture.name}.svg`} alt={figure.picture.alt} width={figure.picture.width} height={figure.picture.height} decoding="async" />
-          <figcaption>
-            <p>
-              The {figure.side} of Bank's own specimen, the 100 selun note of the invented Bank of Teland:
-            </p>
-            <ol>
-              {figure.callouts.map((callout) => (
-                <li>
-                  <a href={`#${callout.about}`}>{callout.label}</a>
-                </li>
+  <div class="eu-article">
+    <article class="eu-prose">
+      {
+        parts.map((part) => (
+          <>
+            {'html' in part && <Fragment set:html={part.html} />}
+            {'figure' in part &&
+              part.figure === 'anatomy' &&
+              anatomy.map((figure) => (
+                <Figure>
+                  <a href={figure.picture.href}>
+                    <img src={`/notes/${figure.picture.name}.svg`} alt={figure.picture.alt} width={figure.picture.width} height={figure.picture.height} decoding="async" />
+                  </a>
+                  <Fragment slot="caption">
+                    The {figure.side} of Bank's own specimen, the 100 selun note of the invented Bank of Teland:
+                    <ol class="marks">
+                      {figure.callouts.map((callout) => (
+                        <li>
+                          <a href={`#${callout.about}`}>{callout.label}</a>
+                        </li>
+                      ))}
+                    </ol>
+                  </Fragment>
+                </Figure>
               ))}
-            </ol>
-          </figcaption>
-        </figure>
-      ))
-    }
+            {'figure' in part && part.figure === 'anatomy' && <Note>Every picture in this guide was drawn by the designer and opens in it, so you can change it and see for yourself.</Note>}
+            {'figure' in part && part.figure === 'rosettes' && (
+              <div class="eu-figures">
+                <Figure caption="The six numbers at rest: nothing but rings.">
+                  <a href={show('rosette-rings').href}>
+                    <img src="/notes/rosette-rings.svg" alt={show('rosette-rings').alt} width="400" height="400" loading="lazy" decoding="async" />
+                  </a>
+                </Figure>
+                <Figure caption="Twelve petals, a fine wave, and each ring turned half a petal against the next.">
+                  <a href={show('rosette-classic').href}>
+                    <img src="/notes/rosette-classic.svg" alt={show('rosette-classic').alt} width="400" height="400" loading="lazy" decoding="async" />
+                  </a>
+                </Figure>
+              </div>
+            )}
+            {'figure' in part && part.figure === 'series' && (
+              <Figure caption="One design, six values: each has its own colours, and each note is a step longer and taller than the last.">
+                <a href={show('series').href}>
+                  <img src="/notes/series.svg" alt={show('series').alt} width={show('series').width} height={show('series').height} loading="lazy" decoding="async" />
+                </a>
+              </Figure>
+            )}
+            {'figure' in part && part.figure === 'paper' && (
+              <div class="eu-figures">
+                <Figure caption="Fine grain: the even tooth of new banknote paper.">
+                  <a href={show('paper-grain').href}>
+                    <img src="/notes/paper-grain.svg" alt={show('paper-grain').alt} width={show('paper-grain').width} height={show('paper-grain').height} loading="lazy" decoding="async" />
+                  </a>
+                </Figure>
+                <Figure caption="Aged: the same note after some years in wallets.">
+                  <a href={show('paper-aged').href}>
+                    <img src="/notes/paper-aged.svg" alt={show('paper-aged').alt} width={show('paper-aged').width} height={show('paper-aged').height} loading="lazy" decoding="async" />
+                  </a>
+                </Figure>
+              </div>
+            )}
+          </>
+        ))
+      }
+    </article>
+    <Toc items={sections} />
+  </div>
 
-    <Fragment set:html={guide.html} />
-
-    <p class="eu-muted">Last updated <time datetime={iso}>{shown}</time>. Words explained in the <a href="/glossary/">glossary</a>; currencies to start from in the <a href="/templates/">templates</a>.</p>
-  </article>
+  <div class="eu-next">
+    <div class="eu-next-words">
+      <h2>Print your own</h2>
+      <p>
+        Open the designer, or start from one of the <a href="/templates/">templates</a>. The words are in the <a href="/glossary/">glossary</a>. When the money looks right, give it a
+        country: <a href="https://eurth.org">Eurth</a> has a world for it to be spent in.
+      </p>
+    </div>
+    <a class="eu-btn eu-btn--primary" href="/"><Line icon={lineEdit} /> Open the designer</a>
+  </div>
 </Page>
 
 <style>
-  figure {
-    margin-inline: 0;
-  }
-
-  figure img {
-    display: block;
-    width: 100%;
-    height: auto;
-  }
-
-  figcaption {
-    margin-top: var(--space-3);
-    font: var(--type-body-sm);
-  }
-
-  figcaption ol {
+  .marks {
     columns: 2;
     column-gap: var(--space-8);
     margin-top: var(--space-2);
+    padding-left: var(--space-6);
   }
 
   @media (max-width: 520px) {
-    figcaption ol {
+    .marks {
       columns: 1;
     }
   }

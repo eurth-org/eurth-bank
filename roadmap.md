@@ -6,7 +6,7 @@ Three parts: what comes next, what each release added (newest first), and what's
 
 ## Where to pick up
 
-**15 November 2026.** Bank is built: the engine, the four pages, the designer, saving, exports, the delights and the launch workflow. `npm run check`, `npm run build`, `npm test` (310 tests) and `npm run axe` all pass, and the site has been looked at in Chrome through `npm run preview`. It is not deployed and must not be before its door. What is left is the list under "Before the door" below, starting at the top.
+**28 November 2026.** Bank is built and brought up to the handbook of @eurth/style 1.11: its own mark, numbered sections in cards, the suite's Random button, the "Save & share" and "Export" cards, Markdown and wikitext, and written pages built from the shared parts with pictures on every one. `npm run check`, `npm run build`, `npm test` (333 tests), `npm run axe`, `npm run smoke` and Lighthouse all pass on this machine, and the launch was rehearsed (a build for the door's time, tested, and a dry run of the deploy). It is not deployed and must not be before its door. What is left is the short list under "Before the door" below.
 
 To carry on: Node 22.23.4 or newer (Astro needs it; this machine's newer Node is in `/opt/homebrew/bin`), then `npm install`, `npm run check`, `npm run build`, `npm test`.
 
@@ -18,17 +18,17 @@ Decided along the way; say if you'd rather not:
 - **A real ISO 4217 code is refused wherever it comes from:** typed, in a link or in a profile file. Names and signs are free to type (plenty of invented nations have a dollar or a crown); only our own templates and Random stay clear of real names, signs and codes.
 - **The link is in the suite's own form** (`?d=1.…`, as `encodeState` writes it), with the note in view beside it (`&n=100&s=back`).
 - **The profile's `bank` section gets three fields beyond the schema's:** `plural`, `symbol` and `design`. The schema allows extra keys and the real checker passes them.
+- **Bank's mark is a banknote with the Eurth yurt on its blue disc where the portrait goes** (`src/assets/mark.svg`): money with Eurth's face on it. The yurt is placed as it is, not redrawn.
+- **Save & share and Export sit under the designer, side by side,** not in the result's column, so that the result can stay in view beside the whole form (Stijn's request of 15 November).
 
 ## Next
 
 ### Before the door (18 December 2026)
 
-- **Look at it in Safari and Firefox,** on a phone too. The paper textures are SVG filters and the arms and flag are SVG images inside the SVG; both must survive being drawn to a canvas for PNG and WebP. Chrome does it. If a browser doesn't, fall back to plain paper for that export and say so in a toast.
-- **Load a real profile by hand** (`node_modules/@eurth/profile/examples/calderwyn.eurth.json`): the currency arrives, the arms and flag show in the slots, and Save profile writes only the `bank` section. The tests cover all of it; nobody has clicked it yet.
-- **Ask Foundations to give `eu-select` its own arrow.** The browser's arrow sits against the rounded edge. Bank wraps its three dropdowns to draw one inside (`.picker` in `Designer.svelte`); the fix belongs in @eurth/style, and then the wrapper can go.
-- **Ask Foundations to document `plural`, `symbol` and `design`** in the profile's `bank` section, since Wiki and Card read the symbol.
-- **Lighthouse:** CI runs it on `main`. Check the first run and fix what it finds; the start page carries one note as a picture inside the page, which is the thing to watch.
-- **The launch:** the workflow is in place (`LAUNCH_AT` is `2026-12-18T00:00:00+01:00`; the run starts at 22:30 UTC on 17 December). If it hasn't started by 22:45 UTC, start it by hand. After the launch, delete `.github/workflows/launch.yml`.
+- **Look at it in Safari and Firefox,** on a phone too. The paper textures are SVG filters and the arms and flag are SVG images inside the SVG; both must survive being drawn to a canvas for PNG and WebP. Chrome does it, and the suite's smoke test runs in Chrome only. If a browser doesn't, fall back to plain paper for that export and say so in a toast. (A browser that can't make WebP is already handled: the file is named for what was made.)
+- **Ask Foundations for two things in @eurth/style and @eurth/profile:** an arrow of its own for `eu-select` (the browser's sits against the rounded edge; Bank wraps its dropdowns in `.picker` to draw one inside, and the wrapper can go once the suite has it), and the fields `plural`, `symbol` and `design` in the profile's `bank` section, since Wiki and Card read the symbol.
+- **Launch night, 17 December:** the workflow starts at 22:30 UTC, builds for the door's time, tests, waits and deploys at 00:00 in Brussels. If it hasn't started by 22:45 UTC, start it by hand (Actions, Launch, Run workflow). The organisation's `CLOUDFLARE_API_TOKEN` is shared with this repository. After the launch, delete `.github/workflows/launch.yml`.
+- **After the door,** look at the live site once: the custom domain, the headers, the sharing image in a link preview, and Bank in the other tools' menus the next morning.
 
 ### After the launch
 
@@ -39,6 +39,18 @@ Decided along the way; say if you'd rather not:
 - More line art: animals, ships, plants, and a second set of silhouettes in profile.
 - The whole series as one sharing picture in the suite's sizes, laid out by Bank, not letterboxed.
 - A sound for the note sliding off the stack, behind the footer's sound switch.
+
+## 28 November 2026: 0.1.0, brought up to @eurth/style 1.11
+
+Still not deployed: the site opens on 18 December 2026.
+
+- **A mark of its own:** a banknote with the Eurth yurt where the portrait goes, in the header of every page, as the favicon and home-screen icon, and on the sharing image.
+- **The designer in the suite's sections:** six numbered cards, each under a heading with an icon, and the result in a card of its own that stays in view. The picture's downloads sit with the picture ("Download as": SVG, PNG, WebP, in its own shape or one of the suite's six sizes), named for what the browser really made.
+- **Random that asks first:** the suite's Random button, which asks once before it replaces a design; Start again warns the same way.
+- **Save & share and Export:** two cards under the designer. The share row has Copy Markdown and the profile's Load and Save; Export gives the series as text in four formats: Markdown (for the forum), wikitext (a wikitable for IIWiki), CSV and JSON. Whatever was typed is written literally in each.
+- **Written pages built from the shared parts:** each opens with a page head and a picture; the guide has a table of contents, eight figures drawn by the designer's own engine (each opens in the designer), a note and a way back to the designer; the glossary is cards, nine of them with pictures; the templates are tiles of one shape.
+- **The suite's "Nice."** on the one slider that can settle on 69.
+- **Checks:** `svelte-check` joins the type check, and `npm run smoke` opens the built site in real Chrome under its real headers.
 
 ## 15 November 2026: 0.1.0, built and waiting for its door
 
@@ -56,7 +68,7 @@ The first version. Not deployed: the site opens on 18 December 2026.
 - **Pictures:** SVG, PNG and WebP of either side of any note or of the whole series, in the note's own shape or the suite's six sizes; Copy link, Copy picture, Copy description and the Share dialog. Every picture has a written description.
 - **The guide:** the anatomy of a banknote, feature by feature, how a series is designed and why Bank is fiction only, with two labelled figures drawn by the designer's own engine and twenty sources checked on 15 November 2026. **The glossary:** 49 terms.
 - **Delight:** a note slides off a stack as if counted when the value changes; a 69 note gets the suite's "Nice."; a note worth 0 gets "Priceless."
-- **The kit:** the starter of @eurth/style 1: an Astro static site with the designer as a Svelte island, the shared shell, strict security headers, offline use, and the launch, CI and nightly workflows. 310 tests, and axe on every page in both themes.
+- **The kit:** the starter of @eurth/style 1: an Astro static site with the designer as a Svelte island, the shared shell, strict security headers, offline use, and the launch, CI and nightly workflows. Tests for the engine, the content and the site, and axe on every page in both themes.
 
 ## Not planned
 
