@@ -40,6 +40,14 @@ Decided along the way; say if you'd rather not:
 - The whole series as one sharing picture in the suite's sizes, laid out by Bank, not letterboxed.
 - A sound for the note sliding off the stack, behind the footer's sound switch.
 
+## 2 December 2026: 0.1.0, About in Bank's own words
+
+Still not deployed: the site opens on 18 December 2026.
+
+- **About says what Bank does, in its own words:** the window that @eurth/style 1.15 opens from the About pill, the "?" button and the ? key now has two paragraphs written for Bank (`about` in `eurth.config.mjs`), where the search description stood in before.
+- **No shortcuts to list:** Bank listens for no keys of its own, so About shows only the suite's two.
+- **@eurth/style 1.15.1 and @eurth/profile 1.1.1,** as the nightly update would bring them.
+
 ## 28 November 2026: 0.1.0, brought up to @eurth/style 1.11
 
 Still not deployed: the site opens on 18 December 2026.
