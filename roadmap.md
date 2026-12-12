@@ -23,6 +23,7 @@ Decided along the way; say if you'd rather not:
 
 ## Next
 
+- **The launch holds its own door (5 December 2026).** GitHub starts scheduled runs hours late, so `launch.yml` is now scheduled every half hour from noon on 16 December to noon on 18 December, and the suite's doorkeeper (`@eurth/style` 1.16.0) lets the first run that arrives hold the door and open it at 00:00 on the minute. Nothing to do by hand on the night. Still to do once: a rehearsal, `gh workflow run launch.yml -f rehearsal=+4`, which walks the whole path with a pretend door and deploys nothing.
 ### Before the door (18 December 2026)
 
 - **Look at it in Safari and Firefox,** on a phone too. The paper textures are SVG filters and the arms and flag are SVG images inside the SVG; both must survive being drawn to a canvas for PNG and WebP. Chrome does it, and the suite's smoke test runs in Chrome only. If a browser doesn't, fall back to plain paper for that export and say so in a toast. (A browser that can't make WebP is already handled: the file is named for what was made.)
