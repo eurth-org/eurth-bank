@@ -913,11 +913,13 @@
     font: var(--type-note);
   }
 
-  /* The result stays put while the form goes by. If the window is short, it scrolls within itself. */
+  /* The result stays put while the form goes by, under the suite's pinned name line and never
+     behind it: --eu-sticky-top is the height the header covers just now. If the window is short,
+     the result scrolls within itself. */
   .result {
     position: sticky;
-    top: var(--space-3);
-    max-height: calc(100vh - 2 * var(--space-3));
+    top: calc(var(--eu-sticky-top, 0px) + var(--space-3));
+    max-height: calc(100vh - var(--eu-sticky-top, 0px) - 2 * var(--space-3));
     overflow-y: auto;
   }
 
@@ -1023,7 +1025,7 @@
 
     .stage {
       position: sticky;
-      top: 0;
+      top: var(--eu-sticky-top, 0px);
       z-index: 3;
       background: var(--surface);
     }
