@@ -1,8 +1,6 @@
 # Bank
 
-> A friendly note: Bank is part of Eurth's advent calendar, and its door opens on 18 December 2026. The code is public, the site isn't yet. Please don't spoil the surprise before the door opens.
-
-Bank designs banknotes for fictional currencies: one note, front and back, or a whole series from a single design. It is one of the free worldbuilding tools by [Eurth](https://eurth.org), a worldbuilding and roleplay community since 2004, and will live at bank.eurth.org.
+Bank designs banknotes for fictional currencies: one note, front and back, or a whole series from a single design. It is one of the free worldbuilding tools by [Eurth](https://eurth.org), a worldbuilding and roleplay community since 2004, and lives at [bank.eurth.org](https://bank.eurth.org). It opened on 18 December 2026 as door 9 of Eurth's advent calendar.
 
 Fiction only: no real currency codes, no uploads, and every picture says it is a specimen of a fictional currency.
 
@@ -55,9 +53,9 @@ Things to know:
 
 Bank runs as a Cloudflare Worker serving static files (`wrangler.jsonc`), on the account that holds the eurth.org zone, at its custom domain. There is no Worker script.
 
-- **Before the door, nothing is deployed anywhere.** Pushes to `main` are checked, built and tested, and that is all.
-- **The launch workflow** (`.github/workflows/launch.yml`) starts at 22:30 UTC on 17 December 2026, builds the site as it will be at the door's time, waits for the time in `LAUNCH_AT` and deploys. If it hasn't started by 22:45 UTC, run it by hand. After the launch, delete it.
-- **After the door,** every green push to `main` deploys, and the nightly workflow rebuilds the site so its menus follow the other doors and new `@eurth/style` releases.
+- **Every green push to `main` deploys.** The shared workflow checks, builds and tests the site, opens it in real Chrome (`eurth-axe`, `eurth-smoke`, Lighthouse) and only then deploys.
+- **The nightly workflow** rebuilds the site so its menus follow the other tools, and brings new `@eurth/style` and `@eurth/profile` releases within version 1. A live site only takes new packages that pass `eurth-axe` and `eurth-smoke`: if they don't, the site keeps the ones it has, the run ends red and this repository gets an issue saying what failed. To see it here: `npm update @eurth/style @eurth/profile && npm run build && npm run axe && npm run smoke`.
+- **Anything of Bank's own that sticks to the top of the screen** stops under the suite's pinned name line: `top: var(--eu-sticky-top, 0px)`, plus its own space, never `top: 0`. The smoke test fails on anything pinned behind it.
 - Deploying uses the organisation secret `CLOUDFLARE_API_TOKEN`; without it the step is skipped with a warning. It is the only secret.
 
 Requests and what became of them are in [the feedback log](docs/feedback-log.md).

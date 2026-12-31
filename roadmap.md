@@ -1,12 +1,14 @@
 # Roadmap
 
-Bank designs banknotes for fictional currencies, one note or a whole series, at bank.eurth.org. It is door 9 of Eurth's 2026 advent calendar and opens on 18 December 2026 at 00:00 Europe/Brussels.
+Bank designs banknotes for fictional currencies, one note or a whole series, at bank.eurth.org. It was door 9 of Eurth's 2026 advent calendar and has been live since 18 December 2026.
 
 Three parts: what comes next, what each release added (newest first), and what's not planned.
 
 ## Where to pick up
 
-**28 November 2026.** Bank is built and brought up to the handbook of @eurth/style 1.11: its own mark, numbered sections in cards, the suite's Random button, the "Save & share" and "Export" cards, Markdown and wikitext, and written pages built from the shared parts with pictures on every one. `npm run check`, `npm run build`, `npm test` (333 tests), `npm run axe`, `npm run smoke` and Lighthouse all pass on this machine, and the launch was rehearsed (a build for the door's time, tested, and a dry run of the deploy). It is not deployed and must not be before its door. What is left is the short list under "Before the door" below.
+**31 December 2026.** Bank is live at bank.eurth.org since 18 December 2026; the launch workflow opened the door and has been deleted, as the handbook asks. From 19 to 30 December the nightly run ended red every night: the smoke test of the newer `@eurth/style` found the result card pinned behind the suite's name line, so the site was rebuilt each night but held at 1.17.0. That is mended in 0.1.1 (see below), which also brings 1.19.0. `npm run check`, `npm run build`, `npm test` (333 tests), `npm run axe` and `npm run smoke` pass on this machine with 1.19.0. The largest piece of open work is the first one under "Next": the move onto the suite's shared layouts.
+
+**When the nightly run is red,** read its log for the line that starts with `FAIL` (`gh run view <id> --log | grep FAIL`), or the issue it opens in this repository now that `nightly.yml` grants `issues: write`. To see it here: `npm update @eurth/style @eurth/profile && npm run build && npm run axe && npm run smoke`. The live site keeps the packages it had until the checks pass.
 
 To carry on: Node 22.23.4 or newer (Astro needs it; this machine's newer Node is in `/opt/homebrew/bin`), then `npm install`, `npm run check`, `npm run build`, `npm test`.
 
@@ -23,13 +25,11 @@ Decided along the way; say if you'd rather not:
 
 ## Next
 
-- **The launch holds its own door (5 December 2026).** GitHub starts scheduled runs hours late, so `launch.yml` is now scheduled every half hour from noon on 16 December to noon on 18 December, and the suite's doorkeeper (`@eurth/style` 1.16.0) lets the first run that arrives hold the door and open it at 00:00 on the minute. Nothing to do by hand on the night. Still to do once: a rehearsal, `gh workflow run launch.yml -f rehearsal=+4`, which walks the whole path with a pretend door and deploys nothing.
-### Before the door (18 December 2026)
-
+- **Move onto the suite's shared layouts** (the last comment on eurth-org/eurth-bank#1; HANDBOOK.md, "Layouts: a tool writes none of its own", since `@eurth/style` 1.13). The designer becomes `MakerLayout` with `Section`, `Downloads`, `SaveShareCard` and `ExportCard`; the start page `MakerPage`; the written pages `GuidePage`, `GlossaryPage` and `GalleryPage`. Bank's own styles for columns, gaps and what sticks go, `.result` and `.stage` among them, so the next change to an arrangement arrives by itself instead of turning the nightly run red. What doesn't fit (the Front, Back and Whole series tabs, the stack the note slides from, the value chips) stays as small as it can be, and is reported in eurth-org/eurth-style.
+- **A picture of one's own in the portrait** (eurth-org/eurth-bank#5, asked by Charkov on Discord). Not decided. Bank takes no uploads today, which is how photos of real banknotes are kept out (see the decisions above and "Not planned"). It needs Stijn's word before anything is built, and a way to keep that promise if the answer is yes.
 - **Look at it in Safari and Firefox,** on a phone too. The paper textures are SVG filters and the arms and flag are SVG images inside the SVG; both must survive being drawn to a canvas for PNG and WebP. Chrome does it, and the suite's smoke test runs in Chrome only. If a browser doesn't, fall back to plain paper for that export and say so in a toast. (A browser that can't make WebP is already handled: the file is named for what was made.)
 - **Ask Foundations for two things in @eurth/style and @eurth/profile:** an arrow of its own for `eu-select` (the browser's sits against the rounded edge; Bank wraps its dropdowns in `.picker` to draw one inside, and the wrapper can go once the suite has it), and the fields `plural`, `symbol` and `design` in the profile's `bank` section, since Wiki and Card read the symbol.
-- **Launch night, 17 December:** the workflow starts at 22:30 UTC, builds for the door's time, tests, waits and deploys at 00:00 in Brussels. If it hasn't started by 22:45 UTC, start it by hand (Actions, Launch, Run workflow). The organisation's `CLOUDFLARE_API_TOKEN` is shared with this repository. After the launch, delete `.github/workflows/launch.yml`.
-- **After the door,** look at the live site once: the custom domain, the headers, the sharing image in a link preview, and Bank in the other tools' menus the next morning.
+- **Look at the sharing image in a link preview,** and at Bank in the other tools' menus. The custom domain and the security headers were checked on 31 December 2026.
 
 ### After the launch
 
@@ -40,6 +40,18 @@ Decided along the way; say if you'd rather not:
 - More line art: animals, ships, plants, and a second set of silhouettes in profile.
 - The whole series as one sharing picture in the suite's sizes, laid out by Bank, not letterboxed.
 - A sound for the note sliding off the stack, behind the footer's sound switch.
+
+## 31 December 2026: 0.1.1, under the name's line
+
+- **The result stops under the suite's pinned name line, not behind it** (eurth-org/eurth-bank#2). The card with the note, and on a phone the note itself, now use `--eu-sticky-top`, the height the header covers just now, so they also make room when the blue bar slides back in on the way up.
+- **The nightly run is green again, with @eurth/style 1.19.0.** It had ended red every night from 19 to 30 December: the newer package's smoke test names anything a tool pins behind the name line, so the live site was held at 1.17.0.
+- **A red nightly run now opens an issue here** saying what failed and what would have changed: `nightly.yml` grants `issues: write`, as the starter's does.
+- **The launch workflow is gone.** It opened the door and has nothing left to do.
+
+## 18 December 2026: 0.1.0, the door opens
+
+- **Bank is live at bank.eurth.org,** door 9 of Eurth's 2026 advent calendar, deployed by the launch workflow.
+- **The launch held its own door** (5 December): scheduled every half hour around the door's time, so that GitHub's late scheduler couldn't keep it shut.
 
 ## 2 December 2026: 0.1.0, About in Bank's own words
 
